@@ -122,7 +122,8 @@ LTS series are tagged in `mise ls-remote`: 2.83, 2.93, 3.3, 3.6, and 4.2.
    before extracting.
 4. **Extract** — Linux/Windows archives are extracted automatically. On macOS
    the `.dmg` is mounted, `Blender.app` is copied into place, and a `blender`
-   symlink is created so the command name is consistent across platforms.
+   wrapper script is created that launches the app-bundle binary at its real
+   path, so the command name is consistent across platforms.
 
 See [docs/architecture.md](docs/architecture.md) for the full details.
 

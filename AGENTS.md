@@ -32,8 +32,15 @@ builds straight from `download.blender.org`.
 ## Extraction
 - mise auto-extracts `tar.xz`/`tar.bz2`/`zip` (stripping the single top-level
   dir) so `blender` lands at the install root. It does NOT handle `.dmg`;
-  `post_install.lua` mounts it with `hdiutil`, copies `Blender.app`, and symlinks
-  `blender` for a consistent command name.
+  `post_install.lua` mounts it with `hdiutil`, copies `Blender.app`, and writes
+  a `blender` **wrapper script** (not a symlink) that execs the bundle binary at
+  its real path. A symlink breaks Blender's resource resolution (missing fonts,
+  broken Python).
+
+## Commit conventions
+- Follow [Conventional Commits](https://www.conventionalcommits.org):
+  `type(scope): description` — e.g. `feat:`, `fix:`, `docs:`, `chore:`,
+  `refactor:`, `test:`. Keep the subject in the imperative, lowercase.
 
 ## Commands
 - Link & test locally: `mise plugin link --force blender .` then `mise cache clear`

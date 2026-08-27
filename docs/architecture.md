@@ -78,13 +78,19 @@ a filename.
   root.
 - `.dmg` — not handled by mise. mise moves the file into the install directory,
   and `PostInstall` mounts it with `hdiutil`, copies `Blender.app` with `ditto`,
-  detaches, and creates a `blender` symlink to
-  `Blender.app/Contents/MacOS/Blender`.
+  detaches, and writes a `blender` wrapper script that `exec`s
+  `Blender.app/Contents/MacOS/Blender` at its real path.
+
+  The wrapper is important: Blender resolves its bundled resources (fonts,
+  Python, data files) relative to the executable path inside the bundle.
+  Running the bare binary through a **symlink** makes Blender resolve resources
+  relative to the symlink's location and fail to start (missing fonts, broken
+  Python). A wrapper script preserves the true executable path.
 
 ## PATH
 
 `EnvKeys` adds the install root to `PATH`. The `blender` executable (or the
-macOS symlink) lives there, so no `bin/` subdirectory is involved.
+macOS wrapper script) lives there, so no `bin/` subdirectory is involved.
 
 ## Gotchas
 
