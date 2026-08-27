@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Run plugin smoke tests"
+set -euo pipefail
+
+mise plugin link --force blender .
+mise cache clear
+
+versions="$(mise ls-remote blender 2>/dev/null)"
+if [[ -z "$versions" ]]; then
+  echo "✗ mise ls-remote blender returned no versions" >&2
+  exit 1
+fi
+
+echo "versions found: $(echo "$versions" | wc -l | tr -d ' ')"
+echo "$versions" | head -5
+
+latest="$(mise latest blender 2>/dev/null)"
+echo "latest = $latest"
+
+echo "✓ smoke tests passed"

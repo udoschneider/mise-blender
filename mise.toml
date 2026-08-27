@@ -1,0 +1,14 @@
+[tools]
+stylua = "latest"
+
+[tasks.format]
+description = "Format Lua sources"
+run = "stylua metadata.lua hooks/ lib/"
+
+[tasks.lint]
+description = "Lint Lua sources"
+run = "luacheck metadata.lua hooks/ lib/"
+
+[tasks.test]
+description = "Run plugin smoke tests"
+run = "./mise-tasks/test"
