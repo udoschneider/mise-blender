@@ -2,8 +2,8 @@ local file = require("file")
 local util = require("util")
 
 -- On macOS Blender ships as a .dmg that mise's built-in extractor does not
--- handle, so we mount it, copy the app bundle into place and create a
--- `blender` symlink for a consistent command name across platforms.
+-- handle, so we mount it, copy the app bundle into place and expose a
+-- `blender` wrapper script that execs the real binary inside the bundle.
 function PLUGIN:PostInstall(ctx)
     if util.os_type() ~= "darwin" then
         return
@@ -41,12 +41,23 @@ function PLUGIN:PostInstall(ctx)
         error("Failed to extract Blender.app from " .. dmg)
     end
 
+    -- Blender resolves its bundled resources (fonts, Python, data files)
+    -- relative to the executable path inside the .app bundle. Running the bare
+    -- binary through a symlink breaks that resolution, so expose a wrapper
+    -- script that execs the real executable at its true path.
     local bin_src = app_dst .. "/Contents/MacOS/Blender"
     if file.exists(bin_src) then
-        local bin_link = path .. "/blender"
-        if file.exists(bin_link) then
-            os.remove(bin_link)
+        local bin_path = path .. "/blender"
+        if file.exists(bin_path) then
+            os.remove(bin_path)
         end
-        file.symlink(bin_src, bin_link)
+        os.execute(
+            "cat > " .. util.quote(bin_path) .. " <<'EOF'\n"
+                .. "#!/bin/sh\n"
+                .. "DIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\n"
+                .. "exec \"$DIR/Blender.app/Contents/MacOS/Blender\" \"$@\"\n"
+                .. "EOF\n"
+        )
+        os.execute("chmod +x " .. util.quote(bin_path))
     end
 end

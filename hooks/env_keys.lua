@@ -1,5 +1,5 @@
 function PLUGIN:EnvKeys(ctx)
-    -- The `blender` executable (or symlink, on macOS) lives at the install root.
+    -- The `blender` executable (or wrapper script, on macOS) lives at the install root.
     return {
         {
             key = "PATH",
